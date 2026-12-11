@@ -48,6 +48,116 @@ Ao iniciar o serviço, a senha administrativa é redefinida para `1234`. Cliente
 
 O cliente conclui a compra pelo carrinho; o sistema registra os itens e preços da compra e atualiza o estoque. Depois, o administrador atribui o pedido a um entregador, que confirma a entrega. O cliente pode avaliar pedidos entregues.
 
+## Diagramas
+
+### Casos de uso
+
+```mermaid
+flowchart LR
+    VIS[Visitante]
+    CLI[Cliente]
+    ADM[Administrador]
+    ENT[Entregador]
+
+    subgraph SISTEMA["Sistema de comércio eletrônico"]
+        LOGIN([Fazer login])
+        CADASTRO([Criar conta de cliente ou entregador])
+        PERFIL([Atualizar perfil])
+        CATALOGO([Consultar catálogo e estoque])
+        CARRINHO([Montar carrinho])
+        COMPRA([Finalizar compra])
+        PEDIDOS([Consultar pedidos e itens])
+        AVALIAR([Avaliar pedido entregue])
+        CLIENTES([Gerenciar clientes])
+        ENTREGADORES([Gerenciar entregadores])
+        CATEGORIAS([Gerenciar categorias])
+        PRODUTOS([Gerenciar produtos e estoque])
+        REAJUSTE([Reajustar preços])
+        VENDAS([Consultar vendas])
+        DISTRIBUIR([Atribuir pedido para entrega])
+        ENTREGAS([Consultar entregas atribuídas])
+        CONFIRMAR([Confirmar entrega])
+        MEDIA([Consultar média de avaliações])
+    end
+
+    VIS --> LOGIN
+    VIS --> CADASTRO
+    CLI --> LOGIN
+    CLI --> PERFIL
+    CLI --> CATALOGO
+    CLI --> CARRINHO
+    CLI --> COMPRA
+    CLI --> PEDIDOS
+    CLI --> AVALIAR
+    ADM --> LOGIN
+    ADM --> CLIENTES
+    ADM --> ENTREGADORES
+    ADM --> CATEGORIAS
+    ADM --> PRODUTOS
+    ADM --> REAJUSTE
+    ADM --> VENDAS
+    ADM --> DISTRIBUIR
+    ENT --> LOGIN
+    ENT --> PERFIL
+    ENT --> ENTREGAS
+    ENT --> CONFIRMAR
+    ENT --> MEDIA
+```
+
+### Entidades
+
+```mermaid
+erDiagram
+    CLIENTE {
+        int id PK
+        string nome
+        string email
+        string senha
+    }
+    ENTREGADOR {
+        int id PK
+        string nome
+        string email
+        string senha
+    }
+    CATEGORIA {
+        int id PK
+        string nome
+    }
+    PRODUTO {
+        int id PK
+        string nome
+        float preco
+        int estoque
+        int categoria_id FK
+        string imagem
+    }
+    VENDA {
+        int id PK
+        int cliente_id FK
+        string data
+        float total
+        int entregador_id FK
+        string situacao_entrega
+        int nota_entregador
+    }
+    VENDA_ITEM {
+        int id PK
+        int venda_id FK
+        int produto_id FK
+        int quantidade
+        float preco_unitario
+    }
+
+    CLIENTE ||--o{ VENDA : realiza
+    ENTREGADOR o|--o{ VENDA : atende
+    CATEGORIA ||--o{ PRODUTO : classifica
+    VENDA ||--|{ VENDA_ITEM : contem
+    PRODUTO ||--o{ VENDA_ITEM : aparece_em
+```
+
+O administrador é armazenado como um registro de `Cliente`. Imagem, entregador da venda e avaliação são opcionais; o subtotal do item é calculado pela quantidade e pelo preço unitário.
+
 ## Dados e estrutura
 
 Os registros são salvos em `projeto/dados/`. Imagens de produtos ficam em `projeto/dados/imagens/`.
