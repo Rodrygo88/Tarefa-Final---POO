@@ -7,12 +7,12 @@ from .componentes import mostrar_registros
 from .imagens import salvar_imagem_produto
 
 
-class ManterClienteUI:
+class GerenciarClienteUI:
     def __init__(self, servico=None):
         self.servico = servico or Servico()
 
     def exibir(self):
-        st.title("Manter clientes")
+        st.title("Gerenciar clientes")
         clientes = self.servico.listar_clientes()
 
         def converter_cliente(cliente):
@@ -100,12 +100,12 @@ class ManterClienteUI:
                         st.error(str(erro))
 
 
-class ManterCategoriaUI:
+class GerenciarCategoriaUI:
     def __init__(self, servico=None):
         self.servico = servico or Servico()
 
     def exibir(self):
-        st.title("Manter categorias")
+        st.title("Gerenciar categorias")
         categorias = self.servico.listar_categorias()
         mostrar_registros(categorias)
 
@@ -176,12 +176,12 @@ class ManterCategoriaUI:
                         st.error(str(erro))
 
 
-class ManterProdutoUI:
+class GerenciarProdutoUI:
     def __init__(self, servico=None):
         self.servico = servico or Servico()
 
     def exibir(self):
-        st.title("Manter produtos")
+        st.title("Gerenciar produtos")
         produtos = self.servico.listar_produtos()
         categorias = self.servico.listar_categorias()
 
@@ -386,12 +386,12 @@ class ReajustarProdutoUI:
         mostrar_registros(produtos, converter_preco_produto)
 
 
-class ManterEntregadorUI:
+class GerenciarEntregadorUI:
     def __init__(self, servico=None):
         self.servico = servico or Servico()
 
     def exibir(self):
-        st.title("Manter entregadores")
+        st.title("Gerenciar entregadores")
         entregadores = self.servico.listar_entregadores()
 
         def converter_entregador(entregador):

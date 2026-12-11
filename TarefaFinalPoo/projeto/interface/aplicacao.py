@@ -5,10 +5,10 @@ from servico import Servico
 
 from .administracao import (
     DistribuirEntregaUI,
-    ManterCategoriaUI,
-    ManterClienteUI,
-    ManterEntregadorUI,
-    ManterProdutoUI,
+    GerenciarCategoriaUI,
+    GerenciarClienteUI,
+    GerenciarEntregadorUI,
+    GerenciarProdutoUI,
     ReajustarProdutoUI,
 )
 from .componentes import exibir_avaliacao_entregador, exibir_vendas
@@ -70,10 +70,10 @@ class AplicacaoUI:
 
         if tipo_usuario == "administrador":
             paginas = {
-                "Manter clientes": "clientes",
-                "Manter entregadores": "entregadores",
-                "Manter categorias": "categorias",
-                "Manter produtos": "produtos",
+                "Gerenciar clientes": "clientes",
+                "Gerenciar entregadores": "entregadores",
+                "Gerenciar categorias": "categorias",
+                "Gerenciar produtos": "produtos",
                 "Reajustar preços": "reajuste",
                 "Distribuir entrega": "distribuir_entrega",
                 "Listar as vendas": "vendas",
@@ -122,13 +122,13 @@ class AplicacaoUI:
 
     def _exibir_pagina(self, destino, usuario, tipo_usuario):
         if destino == "clientes":
-            ManterClienteUI(self.servico).exibir()
+            GerenciarClienteUI(self.servico).exibir()
         elif destino == "entregadores":
-            ManterEntregadorUI(self.servico).exibir()
+            GerenciarEntregadorUI(self.servico).exibir()
         elif destino == "categorias":
-            ManterCategoriaUI(self.servico).exibir()
+            GerenciarCategoriaUI(self.servico).exibir()
         elif destino == "produtos":
-            ManterProdutoUI(self.servico).exibir()
+            GerenciarProdutoUI(self.servico).exibir()
         elif destino == "reajuste":
             ReajustarProdutoUI(self.servico).exibir()
         elif destino == "distribuir_entrega":
