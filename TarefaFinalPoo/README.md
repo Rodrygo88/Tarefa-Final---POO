@@ -104,60 +104,59 @@ flowchart LR
     ENT --> MEDIA
 ```
 
-### Entidades
+### Diagrama de classes de domínio
 
 ```mermaid
-erDiagram
-    CLIENTE {
-        int id PK
-        string nome
-        string email
-        string senha
+classDiagram
+    class Cliente {
+        +int id
+        +str nome
+        +str email
+        +str senha
     }
-    ENTREGADOR {
-        int id PK
-        string nome
-        string email
-        string senha
+    class Entregador {
+        +int id
+        +str nome
+        +str email
+        +str senha
     }
-    CATEGORIA {
-        int id PK
-        string nome
+    class Categoria {
+        +int id
+        +str nome
     }
-    PRODUTO {
-        int id PK
-        string nome
-        float preco
-        int estoque
-        int categoria_id FK
-        string imagem
+    class Produto {
+        +int id
+        +str nome
+        +float preco
+        +int estoque
+        +int categoria_id
+        +str imagem
     }
-    VENDA {
-        int id PK
-        int cliente_id FK
-        string data
-        float total
-        int entregador_id FK
-        string situacao_entrega
-        int nota_entregador
+    class Venda {
+        +int id
+        +int cliente_id
+        +str data
+        +float total
+        +int entregador_id
+        +str situacao_entrega
+        +int nota_entregador
     }
-    VENDA_ITEM {
-        int id PK
-        int venda_id FK
-        int produto_id FK
-        int quantidade
-        float preco_unitario
+    class VendaItem {
+        +int id
+        +int venda_id
+        +int produto_id
+        +int quantidade
+        +float preco_unitario
     }
 
-    CLIENTE ||--o{ VENDA : realiza
-    ENTREGADOR o|--o{ VENDA : atende
-    CATEGORIA ||--o{ PRODUTO : classifica
-    VENDA ||--|{ VENDA_ITEM : contem
-    PRODUTO ||--o{ VENDA_ITEM : aparece_em
+    Cliente "1" --> "0..*" Venda : realiza
+    Entregador "0..1" --> "0..*" Venda : atende
+    Categoria "1" --> "0..*" Produto : classifica
+    Venda "1" *-- "1..*" VendaItem : contem
+    Produto "1" --> "0..*" VendaItem : aparece em
 ```
 
-O administrador é armazenado como um registro de `Cliente`. Imagem, entregador da venda e avaliação são opcionais; o subtotal do item é calculado pela quantidade e pelo preço unitário.
-
+O administrador é armazenado como um registro de `Cliente`. A imagem do produto, o entregador da venda e a avaliação são opcionais. O subtotal de `VendaItem` é calculado pela quantidade multiplicada pelo preço unitário.
 ## Dados e estrutura
 
 Os registros são salvos em `projeto/dados/`. Imagens de produtos ficam em `projeto/dados/imagens/`.
