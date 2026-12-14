@@ -33,7 +33,12 @@ class Modelo:
 
     @classmethod
     def de_dicionario(cls, dados):
-        return cls(**dados)
+        campos_conhecidos = {
+            campo: valor
+            for campo, valor in dados.items()
+            if campo in cls.campos
+        }
+        return cls(**campos_conhecidos)
 
     to_dict = para_dicionario
     from_dict = de_dicionario

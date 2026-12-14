@@ -2,15 +2,33 @@ from .base import Modelo
 
 
 class Produto(Modelo):
-    campos = ("id", "nome", "preco", "estoque", "categoria_id", "imagem")
+    campos = (
+        "id",
+        "nome",
+        "preco",
+        "estoque",
+        "categoria_id",
+        "imagem",
+        "descricao",
+    )
 
-    def __init__(self, id, nome, preco, estoque, categoria_id, imagem=None):
+    def __init__(
+        self,
+        id,
+        nome,
+        preco,
+        estoque,
+        categoria_id,
+        imagem=None,
+        descricao="",
+    ):
         self.__id = id
         self.nome = nome
         self.preco = preco
         self.estoque = estoque
         self.categoria_id = categoria_id
         self.imagem = imagem
+        self.descricao = descricao
 
     @property
     def id(self):
@@ -76,8 +94,21 @@ class Produto(Modelo):
 
         self.__imagem = self.validar_texto(valor, "Imagem do produto")
 
+    @property
+    def descricao(self):
+        return self.__descricao
+
+    @descricao.setter
+    def descricao(self, valor):
+        if valor is None or valor == "":
+            self.__descricao = ""
+            return
+
+        self.__descricao = self.validar_texto(valor, "Descrição do produto")
+
     def __str__(self):
         return (
             f"{self.id} - {self.nome} | R$ {self.preco:.2f} | "
-            f"Estoque: {self.estoque} | Categoria: {self.categoria_id}"
+            f"Estoque: {self.estoque} | Categoria: {self.categoria_id} | "
+            f"Descrição: {self.descricao}"
         )

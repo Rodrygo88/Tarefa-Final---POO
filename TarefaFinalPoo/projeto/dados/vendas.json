@@ -1,3 +1,42 @@
 [
-
+  {
+    "id": 1,
+    "cliente_id": 2,
+    "data": "14/12/2026 16:02",
+    "total": 82.9,
+    "entregador_id": 1,
+    "situacao_entrega": "Pedido entregue",
+    "cupom_codigo": "BEMVINDO10",
+    "desconto": 10.0
+  },
+  {
+    "id": 2,
+    "cliente_id": 2,
+    "data": "14/12/2026 16:02",
+    "total": 89.9,
+    "entregador_id": 1,
+    "situacao_entrega": "Pedido enviado",
+    "cupom_codigo": null,
+    "desconto": 0.0
+  },
+  {
+    "id": 3,
+    "cliente_id": 2,
+    "data": "14/12/2026 16:02",
+    "total": 0.0,
+    "entregador_id": null,
+    "situacao_entrega": "Pedido realizado",
+    "cupom_codigo": "DESCONTO100",
+    "desconto": 52.0
+  },
+  {
+    "id": 4,
+    "cliente_id": 3,
+    "data": "14/12/2026 16:06",
+    "total": 79.0,
+    "entregador_id": null,
+    "situacao_entrega": "Pedido realizado",
+    "cupom_codigo": "DESCONTO25",
+    "desconto": 25.0
+  }
 ]

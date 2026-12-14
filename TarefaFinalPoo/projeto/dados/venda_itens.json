@@ -1,3 +1,37 @@
 [
-
+  {
+    "id": 1,
+    "venda_id": 1,
+    "produto_id": 1,
+    "quantidade": 2,
+    "preco_unitario": 28.5
+  },
+  {
+    "id": 2,
+    "venda_id": 1,
+    "produto_id": 2,
+    "quantidade": 1,
+    "preco_unitario": 35.9
+  },
+  {
+    "id": 3,
+    "venda_id": 2,
+    "produto_id": 3,
+    "quantidade": 1,
+    "preco_unitario": 89.9
+  },
+  {
+    "id": 4,
+    "venda_id": 3,
+    "produto_id": 4,
+    "quantidade": 1,
+    "preco_unitario": 52.0
+  },
+  {
+    "id": 5,
+    "venda_id": 4,
+    "produto_id": 4,
+    "quantidade": 2,
+    "preco_unitario": 52.0
+  }
 ]

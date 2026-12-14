@@ -1,3 +1,14 @@
 [
-
+  {
+    "id": 1,
+    "nome": "Alimentos e bebidas"
+  },
+  {
+    "id": 2,
+    "nome": "Casa e cozinha"
+  },
+  {
+    "id": 3,
+    "nome": "Eletronicos"
+  }
 ]

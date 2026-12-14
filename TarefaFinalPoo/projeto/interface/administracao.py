@@ -197,6 +197,7 @@ class GerenciarProdutoUI:
             return {
                 "ID": produto.id,
                 "Nome": produto.nome,
+                "Descrição": produto.descricao,
                 "Preço (R$)": f"{produto.preco:.2f}",
                 "Estoque": produto.estoque,
                 "Categoria": nome_categoria,
@@ -218,6 +219,7 @@ class GerenciarProdutoUI:
         with st.expander("Inserir produto", expanded=not produtos):
             with st.form("inserir_produto", clear_on_submit=True):
                 nome = st.text_input("Nome do produto")
+                descricao = st.text_area("Descrição do produto")
                 preco = st.number_input(
                     "Preço (R$)", min_value=0.0, step=0.5, format="%.2f"
                 )
@@ -248,6 +250,7 @@ class GerenciarProdutoUI:
                             int(estoque),
                             categoria_id,
                             caminho_imagem,
+                            descricao=descricao,
                         )
                         st.success("Produto cadastrado.")
                         st.rerun()
@@ -275,6 +278,10 @@ class GerenciarProdutoUI:
                 produto = produtos_por_id[id_produto]
                 with st.form("atualizar_produto"):
                     nome = st.text_input("Nome", value=produto.nome)
+                    descricao = st.text_area(
+                        "Descrição do produto",
+                        value=produto.descricao,
+                    )
                     preco = st.number_input(
                         "Preço (R$)",
                         min_value=0.0,
@@ -321,6 +328,7 @@ class GerenciarProdutoUI:
                                 int(estoque),
                                 categoria_id,
                                 caminho_imagem,
+                                descricao=descricao,
                             )
                             if atualizado:
                                 st.success("Produto atualizado.")
@@ -346,6 +354,99 @@ class GerenciarProdutoUI:
                             st.error("Produto não encontrado.")
                     except ValueError as erro:
                         st.error(str(erro))
+
+
+class GerenciarCupomUI:
+    def __init__(self, servico=None):
+        self.servico = servico or Servico()
+
+    def exibir(self):
+        st.title("Gerenciar cupons")
+        cupons = self.servico.listar_cupons()
+
+        def converter_cupom(cupom):
+            return {
+                "ID": cupom.id,
+                "Código": cupom.codigo,
+                "Desconto (R$)": f"{cupom.desconto:.2f}",
+            }
+
+        mostrar_registros(cupons, converter_cupom)
+
+        with st.expander("Cadastrar cupom", expanded=not cupons):
+            with st.form("inserir_cupom", clear_on_submit=True):
+                codigo = st.text_input("Código do cupom")
+                desconto = st.number_input(
+                    "Desconto fixo (R$)",
+                    min_value=0.01,
+                    value=10.0,
+                    step=1.0,
+                    format="%.2f",
+                )
+                enviado = st.form_submit_button("Cadastrar")
+            if enviado:
+                try:
+                    self.servico.inserir_cupom(codigo, desconto)
+                    st.success("Cupom cadastrado.")
+                    st.rerun()
+                except ValueError as erro:
+                    st.error(str(erro))
+
+        if not cupons:
+            return
+
+        cupons_por_id = {cupom.id: cupom for cupom in cupons}
+
+        def formatar_cupom(cupom_id):
+            cupom = cupons_por_id[cupom_id]
+            return f"{cupom.codigo} — R$ {cupom.desconto:.2f}"
+
+        with st.expander("Editar cupom"):
+            cupom_id = st.selectbox(
+                "Cupom",
+                list(cupons_por_id),
+                format_func=formatar_cupom,
+                key="cupom_atualizar",
+            )
+            cupom = cupons_por_id[cupom_id]
+            with st.form("atualizar_cupom"):
+                codigo = st.text_input(
+                    "Código",
+                    value=cupom.codigo,
+                    key=f"cupom_codigo_editar_{cupom.id}",
+                )
+                desconto = st.number_input(
+                    "Desconto fixo (R$)",
+                    min_value=0.01,
+                    value=float(cupom.desconto),
+                    step=1.0,
+                    format="%.2f",
+                    key=f"cupom_desconto_editar_{cupom.id}",
+                )
+                enviado = st.form_submit_button("Salvar alterações")
+            if enviado:
+                try:
+                    if self.servico.atualizar_cupom(cupom_id, codigo, desconto):
+                        st.success("Cupom atualizado.")
+                        st.rerun()
+                    else:
+                        st.error("Cupom não encontrado.")
+                except ValueError as erro:
+                    st.error(str(erro))
+
+        with st.expander("Excluir cupom"):
+            cupom_id = st.selectbox(
+                "Cupom para excluir",
+                list(cupons_por_id),
+                format_func=formatar_cupom,
+                key="cupom_excluir",
+            )
+            if st.button("Excluir cupom", type="secondary"):
+                if self.servico.excluir_cupom(cupom_id):
+                    st.success("Cupom excluído.")
+                    st.rerun()
+                else:
+                    st.error("Cupom não encontrado.")
 
 
 class ReajustarProdutoUI:
@@ -395,17 +496,10 @@ class GerenciarEntregadorUI:
         entregadores = self.servico.listar_entregadores()
 
         def converter_entregador(entregador):
-            nota_media = self.servico.media_avaliacao_entregador(entregador.id)
-            if nota_media is None:
-                avaliacao = "Sem avaliações"
-            else:
-                avaliacao = f"{nota_media:.1f} / 5 estrelas"
-
             return {
                 "ID": entregador.id,
                 "Nome": entregador.nome,
                 "E-mail": entregador.email,
-                "Nota média": avaliacao,
             }
 
         mostrar_registros(entregadores, converter_entregador)

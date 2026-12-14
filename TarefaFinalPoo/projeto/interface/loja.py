@@ -109,11 +109,40 @@ class CarrinhoUI:
                 f"Subtotal: R$ {subtotal:.2f}",
             )
 
-        st.subheader(f"Total: R$ {total:.2f}")
-
-        if st.button("Comprar o carrinho", type="primary"):
+        total = round(total, 2)
+        cupom_codigo = st.text_input(
+            "Código do cupom de desconto",
+            key=f"cupom_compra_{cliente.id}",
+        )
+        desconto = 0.0
+        cupom_valido = True
+        if cupom_codigo.strip():
             try:
-                venda = self.servico.comprar_carrinho(cliente.id, carrinho)
+                cupom, desconto = self.servico.validar_cupom(
+                    cupom_codigo,
+                    total,
+                )
+                st.success(f"Cupom {cupom.codigo} aplicado.")
+            except ValueError as erro:
+                cupom_valido = False
+                st.error(str(erro))
+
+        total_final = round(max(0.0, total - desconto), 2)
+        st.write(f"Valor original: R$ {total:.2f}")
+        st.write(f"Desconto aplicado: R$ {desconto:.2f}")
+        st.subheader(f"Valor final: R$ {total_final:.2f}")
+
+        if st.button(
+            "Comprar o carrinho",
+            type="primary",
+            disabled=not cupom_valido,
+        ):
+            try:
+                venda = self.servico.comprar_carrinho(
+                    cliente.id,
+                    carrinho,
+                    cupom_codigo or None,
+                )
                 carrinho.clear()
                 self.servico.registrar_carrinho(cliente.id, carrinho)
                 st.success(f"Compra confirmada. Número da venda: {venda.id}.")

@@ -1,3 +1,38 @@
 [
-
+  {
+    "id": 1,
+    "nome": "Cafe especial 500 g",
+    "preco": 28.5,
+    "estoque": 18,
+    "categoria_id": 1,
+    "imagem": null,
+    "descricao": "Cafe em graos de torra media, indicado para coar ou preparar espresso."
+  },
+  {
+    "id": 2,
+    "nome": "Caneca de ceramica",
+    "preco": 35.9,
+    "estoque": 14,
+    "categoria_id": 2,
+    "imagem": null,
+    "descricao": "Caneca de ceramica de 350 ml para bebidas quentes."
+  },
+  {
+    "id": 3,
+    "nome": "Fone Bluetooth",
+    "preco": 89.9,
+    "estoque": 9,
+    "categoria_id": 3,
+    "imagem": null,
+    "descricao": "Fone sem fio com estojo carregador e conexao Bluetooth."
+  },
+  {
+    "id": 4,
+    "nome": "Kit para cha",
+    "preco": 52.0,
+    "estoque": 5,
+    "categoria_id": 2,
+    "imagem": null,
+    "descricao": "Bule e duas xicaras para preparar e servir cha."
+  }
 ]

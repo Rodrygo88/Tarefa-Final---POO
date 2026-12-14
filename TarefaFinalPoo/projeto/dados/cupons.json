@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "codigo": "BEMVINDO10",
+    "desconto": 10.0
+  },
+  {
+    "id": 2,
+    "codigo": "DESCONTO25",
+    "desconto": 25.0
+  },
+  {
+    "id": 3,
+    "codigo": "DESCONTO100",
+    "desconto": 100.0
+  }
+]

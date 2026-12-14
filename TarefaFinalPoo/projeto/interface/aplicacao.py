@@ -7,11 +7,12 @@ from .administracao import (
     DistribuirEntregaUI,
     GerenciarCategoriaUI,
     GerenciarClienteUI,
+    GerenciarCupomUI,
     GerenciarEntregadorUI,
     GerenciarProdutoUI,
     ReajustarProdutoUI,
 )
-from .componentes import exibir_avaliacao_entregador, exibir_vendas
+from .componentes import exibir_vendas
 from .entregas import VisualizarEntregasUI
 from .loja import CarrinhoUI, ListarProdutosUI
 from .perfil import VisualizarPerfilUI
@@ -74,6 +75,7 @@ class AplicacaoUI:
                 "Gerenciar entregadores": "entregadores",
                 "Gerenciar categorias": "categorias",
                 "Gerenciar produtos": "produtos",
+                "Gerenciar cupons": "cupons",
                 "Reajustar preços": "reajuste",
                 "Distribuir entrega": "distribuir_entrega",
                 "Listar as vendas": "vendas",
@@ -129,6 +131,8 @@ class AplicacaoUI:
             GerenciarCategoriaUI(self.servico).exibir()
         elif destino == "produtos":
             GerenciarProdutoUI(self.servico).exibir()
+        elif destino == "cupons":
+            GerenciarCupomUI(self.servico).exibir()
         elif destino == "reajuste":
             ReajustarProdutoUI(self.servico).exibir()
         elif destino == "distribuir_entrega":
@@ -142,13 +146,7 @@ class AplicacaoUI:
             CarrinhoUI(self.servico).exibir(usuario)
         elif destino == "compras":
             compras = self.servico.listar_compras_cliente(usuario.id)
-            venda_id = exibir_vendas(self.servico, compras)
-            if venda_id is not None:
-                exibir_avaliacao_entregador(
-                    self.servico,
-                    venda_id,
-                    usuario.id,
-                )
+            exibir_vendas(self.servico, compras)
         elif destino == "entregas":
             VisualizarEntregasUI(self.servico).exibir(usuario)
         elif destino == "perfil":

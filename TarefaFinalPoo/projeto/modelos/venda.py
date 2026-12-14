@@ -20,7 +20,8 @@ class Venda(Modelo):
         "total",
         "entregador_id",
         "situacao_entrega",
-        "nota_entregador",
+        "cupom_codigo",
+        "desconto",
     )
 
     def __init__(
@@ -31,7 +32,8 @@ class Venda(Modelo):
         total=0.0,
         entregador_id=None,
         situacao_entrega=PEDIDO_REALIZADO,
-        nota_entregador=None,
+        cupom_codigo=None,
+        desconto=0.0,
     ):
         self.__id = id
         self.cliente_id = cliente_id
@@ -39,7 +41,8 @@ class Venda(Modelo):
         self.total = total
         self.entregador_id = entregador_id
         self.situacao_entrega = situacao_entrega
-        self.nota_entregador = nota_entregador
+        self.cupom_codigo = cupom_codigo
+        self.desconto = desconto
 
     @property
     def id(self):
@@ -87,7 +90,10 @@ class Venda(Modelo):
 
     @total.setter
     def total(self, valor):
-        self.__total = valor
+        self.__total = round(
+            self.validar_valor_nao_negativo(valor, "Total da venda"),
+            2,
+        )
 
     @property
     def entregador_id(self):
@@ -108,21 +114,27 @@ class Venda(Modelo):
         self.__situacao_entrega = valor
 
     @property
-    def nota_entregador(self):
-        return self.__nota_entregador
+    def cupom_codigo(self):
+        return self.__cupom_codigo
 
-    @nota_entregador.setter
-    def nota_entregador(self, valor):
-        if valor is None:
-            self.__nota_entregador = None
+    @cupom_codigo.setter
+    def cupom_codigo(self, valor):
+        if valor is None or valor == "":
+            self.__cupom_codigo = None
             return
 
-        if isinstance(valor, bool) or not isinstance(valor, int):
-            raise ValueError("A nota deve ser um número inteiro de 1 a 5.")
-        if valor < 1 or valor > 5:
-            raise ValueError("A nota deve estar entre 1 e 5 estrelas.")
+        self.__cupom_codigo = self.validar_texto(valor, "Código do cupom").upper()
 
-        self.__nota_entregador = valor
+    @property
+    def desconto(self):
+        return self.__desconto
+
+    @desconto.setter
+    def desconto(self, valor):
+        self.__desconto = round(
+            self.validar_valor_nao_negativo(valor, "Desconto"),
+            2,
+        )
 
     def __str__(self):
         return (

@@ -4,5 +4,17 @@
     "nome": "Admin",
     "email": "Admin",
     "senha": "1234"
+  },
+  {
+    "id": 2,
+    "nome": "Cliente Demo",
+    "email": "cliente.teste@loja.com",
+    "senha": "teste123"
+  },
+  {
+    "id": 3,
+    "nome": "Rodrigo",
+    "email": "rodrigo@email.com",
+    "senha": "1234"
   }
 ]

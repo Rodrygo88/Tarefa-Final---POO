@@ -1,12 +1,12 @@
 # Sistema de Comércio Eletrônico
 
-Loja virtual desenvolvida em Python com Streamlit. Clientes compram produtos, administradores gerenciam o catálogo e entregadores atualizam o andamento dos pedidos. Os dados são armazenados em arquivos JSON locais.
+Loja virtual desenvolvida em Python com Streamlit. Clientes compram produtos e podem aplicar cupons de desconto, administradores gerenciam o catálogo e os cupons, e entregadores atualizam o andamento dos pedidos. Os dados são armazenados em arquivos JSON locais.
 
 ## Funcionalidades
 
-- **Cliente:** criar conta, consultar produtos e estoque, comprar pelo carrinho, acompanhar pedidos, avaliar entregas e atualizar o perfil.
-- **Administrador:** gerenciar clientes, entregadores, categorias e produtos; enviar imagens de produtos; reajustar preços; consultar vendas e distribuir pedidos para entrega.
-- **Entregador:** consultar pedidos atribuídos, confirmar entregas, ver a média das avaliações e atualizar o perfil.
+- **Cliente:** criar conta, consultar produtos, descrições e estoque, comprar pelo carrinho com cupons de desconto, acompanhar pedidos e atualizar o perfil.
+- **Administrador:** gerenciar clientes, entregadores, categorias, produtos e cupons; enviar imagens de produtos; reajustar preços; consultar vendas e distribuir pedidos para entrega.
+- **Entregador:** consultar pedidos atribuídos, confirmar entregas e atualizar o perfil.
 
 ## Executar
 
@@ -43,10 +43,14 @@ O sistema cria a conta administrativa automaticamente:
 | Perfil | E-mail | Senha |
 | --- | --- | --- |
 | Administrador | `Admin` | `1234` |
+| Cliente de demonstração | `cliente.teste@loja.com` | `teste123` |
+| Entregador de demonstração | `entregador.teste@loja.com` | `teste123` |
 
 Ao iniciar o serviço, a senha administrativa é redefinida para `1234`. Clientes e entregadores podem criar suas próprias contas pela tela inicial.
 
-O cliente conclui a compra pelo carrinho; o sistema registra os itens e preços da compra e atualiza o estoque. Depois, o administrador atribui o pedido a um entregador, que confirma a entrega. O cliente pode avaliar pedidos entregues.
+Os dados de demonstração incluem produtos em três categorias, três cupons (`BEMVINDO10`, `DESCONTO25` e `DESCONTO100`) e pedidos entregues, enviados e aguardando distribuição. O cupom `DESCONTO100` demonstra que o desconto é limitado ao valor da compra.
+
+O cliente conclui a compra pelo carrinho; antes de confirmar, pode informar um cupom e visualizar o valor original, o desconto e o total final. O sistema registra os itens, o código do cupom, o desconto e o total da venda, e atualiza o estoque. Depois, o administrador atribui o pedido a um entregador, que confirma a entrega.
 
 ## Diagramas
 
@@ -67,7 +71,7 @@ flowchart LR
         CARRINHO([Montar carrinho])
         COMPRA([Finalizar compra])
         PEDIDOS([Consultar pedidos e itens])
-        AVALIAR([Avaliar pedido entregue])
+        CUPONS([Gerenciar cupons])
         CLIENTES([Gerenciar clientes])
         ENTREGADORES([Gerenciar entregadores])
         CATEGORIAS([Gerenciar categorias])
@@ -77,7 +81,6 @@ flowchart LR
         DISTRIBUIR([Atribuir pedido para entrega])
         ENTREGAS([Consultar entregas atribuídas])
         CONFIRMAR([Confirmar entrega])
-        MEDIA([Consultar média de avaliações])
     end
 
     VIS --> LOGIN
@@ -88,12 +91,12 @@ flowchart LR
     CLI --> CARRINHO
     CLI --> COMPRA
     CLI --> PEDIDOS
-    CLI --> AVALIAR
     ADM --> LOGIN
     ADM --> CLIENTES
     ADM --> ENTREGADORES
     ADM --> CATEGORIAS
     ADM --> PRODUTOS
+    ADM --> CUPONS
     ADM --> REAJUSTE
     ADM --> VENDAS
     ADM --> DISTRIBUIR
@@ -101,7 +104,6 @@ flowchart LR
     ENT --> PERFIL
     ENT --> ENTREGAS
     ENT --> CONFIRMAR
-    ENT --> MEDIA
 ```
 
 ### Diagrama de classes de domínio
@@ -131,15 +133,22 @@ classDiagram
         +int estoque
         +int categoria_id
         +str imagem
+        +str descricao
     }
     class Venda {
         +int id
         +int cliente_id
         +str data
-        +float total
+        +float total_final
         +int entregador_id
         +str situacao_entrega
-        +int nota_entregador
+        +str cupom_codigo
+        +float desconto
+    }
+    class Cupom {
+        +int id
+        +str codigo
+        +float desconto
     }
     class VendaItem {
         +int id
@@ -154,9 +163,11 @@ classDiagram
     Categoria "1" --> "0..*" Produto : classifica
     Venda "1" *-- "1..*" VendaItem : contem
     Produto "1" --> "0..*" VendaItem : aparece em
+    Venda ..> Cupom : valida o código e salva uma cópia do desconto
 ```
 
-O administrador é armazenado como um registro de `Cliente`. A imagem do produto, o entregador da venda e a avaliação são opcionais. O subtotal de `VendaItem` é calculado pela quantidade multiplicada pelo preço unitário.
+O administrador é armazenado como um registro de `Cliente`. A imagem e a descrição do produto, o cupom e o entregador da venda são opcionais. O subtotal de `VendaItem` é calculado pela quantidade multiplicada pelo preço unitário.
+
 ## Dados e estrutura
 
 Os registros são salvos em `projeto/dados/`. Imagens de produtos ficam em `projeto/dados/imagens/`.
@@ -166,8 +177,9 @@ Os registros são salvos em `projeto/dados/`. Imagens de produtos ficam em `proj
 | `clientes.json` | Clientes e conta administrativa |
 | `entregadores.json` | Entregadores |
 | `categorias.json` | Categorias de produtos |
-| `produtos.json` | Produtos, estoque e imagens |
-| `vendas.json` | Pedidos, entregadores, situação e avaliações |
+| `produtos.json` | Produtos, descrições, estoque e imagens |
+| `cupons.json` | Códigos de cupom e valores fixos de desconto |
+| `vendas.json` | Pedidos, total final, cupom, desconto, entregador e situação |
 | `venda_itens.json` | Itens, quantidades e preços registrados na compra |
 
 ```text

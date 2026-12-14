@@ -3,6 +3,7 @@ from pathlib import Path
 
 from modelos.categoria import Categoria
 from modelos.cliente import Cliente
+from modelos.cupom import Cupom
 from modelos.entregador import Entregador
 from modelos.produto import Produto
 from modelos.venda import Venda
@@ -62,10 +63,13 @@ class DAO:
                 raise ValueError("O arquivo deve conter uma lista JSON.")
 
             dados_carregados = {}
+            precisa_atualizar_arquivo = False
             for registro in registros:
                 registro_id = registro["id"]
                 objeto = self.classe.de_dicionario(registro)
                 dados_carregados[registro_id] = objeto
+                if objeto.to_dict() != registro:
+                    precisa_atualizar_arquivo = True
 
             if dados_carregados:
                 maior_id = max(dados_carregados)
@@ -74,6 +78,8 @@ class DAO:
 
             self.dados = dados_carregados
             self.proximo_id = maior_id + 1
+            if precisa_atualizar_arquivo:
+                self.salvar()
         except (json.JSONDecodeError, KeyError, TypeError) as erro:
             raise ValueError(f"Não foi possível ler {self.caminho}: {erro}") from erro
 
@@ -120,6 +126,11 @@ class CategoriaDAO(DAO):
 class ProdutoDAO(DAO):
     classe = Produto
     arquivo = "produtos.json"
+
+
+class CupomDAO(DAO):
+    classe = Cupom
+    arquivo = "cupons.json"
 
 
 class VendaDAO(DAO):

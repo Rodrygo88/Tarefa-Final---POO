@@ -3,6 +3,7 @@ from datetime import datetime
 from dao import (
     CategoriaDAO,
     ClienteDAO,
+    CupomDAO,
     EntregadorDAO,
     ProdutoDAO,
     VendaDAO,
@@ -10,6 +11,7 @@ from dao import (
 )
 from modelos.categoria import Categoria
 from modelos.cliente import Cliente
+from modelos.cupom import Cupom
 from modelos.entregador import Entregador
 from modelos.produto import Produto
 from modelos.venda import Venda
@@ -23,6 +25,7 @@ class Servico:
         self.entregadores = EntregadorDAO()
         self.categorias = CategoriaDAO()
         self.produtos = ProdutoDAO()
+        self.cupons = CupomDAO()
         self.vendas = VendaDAO()
         self.itens_venda = VendaItemDAO()
 
@@ -239,8 +242,24 @@ class Servico:
 
     # Produtos
 
-    def inserir_produto(self, nome, preco, estoque, categoria_id, imagem=None):
-        produto = Produto(0, nome, preco, estoque, categoria_id, imagem)
+    def inserir_produto(
+        self,
+        nome,
+        preco,
+        estoque,
+        categoria_id,
+        imagem=None,
+        descricao="",
+    ):
+        produto = Produto(
+            0,
+            nome,
+            preco,
+            estoque,
+            categoria_id,
+            imagem,
+            descricao,
+        )
         self._validar_produto(produto.preco, produto.estoque, categoria_id)
 
         for produto_cadastrado in self.listar_produtos():
@@ -268,6 +287,7 @@ class Servico:
         estoque,
         categoria_id,
         imagem=None,
+        descricao=None,
     ):
         produto_atual = self.listar_id_produto(id)
         if produto_atual is None:
@@ -276,6 +296,9 @@ class Servico:
         imagem_atualizada = produto_atual.imagem
         if imagem is not None:
             imagem_atualizada = imagem
+        descricao_atualizada = produto_atual.descricao
+        if descricao is not None:
+            descricao_atualizada = descricao
 
         produto_atualizado = Produto(
             id,
@@ -284,6 +307,7 @@ class Servico:
             estoque,
             categoria_id,
             imagem_atualizada,
+            descricao_atualizada,
         )
         self._validar_produto(
             produto_atualizado.preco,
@@ -307,6 +331,7 @@ class Servico:
             produto_atualizado.estoque,
             produto_atualizado.categoria_id,
             produto_atualizado.imagem,
+            produto_atualizado.descricao,
         )
 
     def excluir_produto(self, id):
@@ -337,6 +362,7 @@ class Servico:
                 produto.estoque,
                 produto.categoria_id,
                 produto.imagem,
+                produto.descricao,
             )
 
         return self.produtos.listar()
@@ -364,9 +390,71 @@ class Servico:
         if preco < 0 or estoque < 0:
             raise ValueError("Preço e estoque devem ser positivos.")
 
+    # Cupons
+
+    def inserir_cupom(self, codigo, desconto):
+        cupom = Cupom(0, codigo, desconto)
+        if cupom.desconto <= 0:
+            raise ValueError("O desconto deve ser maior que zero.")
+
+        for cupom_cadastrado in self.listar_cupons():
+            if cupom_cadastrado.codigo.casefold() == cupom.codigo.casefold():
+                raise ValueError("Já existe um cupom com esse código.")
+
+        return self.cupons.inserir_objeto(cupom)
+
+    cadastrar_cupom = inserir_cupom
+
+    def listar_cupons(self):
+        return self.cupons.listar()
+
+    def listar_id_cupom(self, cupom_id):
+        return self.cupons.buscar(cupom_id)
+
+    def atualizar_cupom(self, cupom_id, codigo, desconto):
+        if self.listar_id_cupom(cupom_id) is None:
+            return False
+
+        cupom_atualizado = Cupom(cupom_id, codigo, desconto)
+        if cupom_atualizado.desconto <= 0:
+            raise ValueError("O desconto deve ser maior que zero.")
+
+        for cupom_cadastrado in self.listar_cupons():
+            mesmo_id = cupom_cadastrado.id == cupom_id
+            mesmo_codigo = (
+                cupom_cadastrado.codigo.casefold()
+                == cupom_atualizado.codigo.casefold()
+            )
+            if not mesmo_id and mesmo_codigo:
+                raise ValueError("Já existe um cupom com esse código.")
+
+        return self.cupons.atualizar(
+            cupom_id,
+            cupom_atualizado.codigo,
+            cupom_atualizado.desconto,
+        )
+
+    def excluir_cupom(self, cupom_id):
+        return self.cupons.excluir(cupom_id)
+
+    def validar_cupom(self, codigo, total):
+        if not isinstance(codigo, str) or not codigo.strip():
+            raise ValueError("Informe o código do cupom.")
+
+        total = round(float(total), 2)
+        if total < 0:
+            raise ValueError("O total da compra não pode ser negativo.")
+
+        codigo_normalizado = codigo.strip().casefold()
+        for cupom in self.listar_cupons():
+            if cupom.codigo.casefold() == codigo_normalizado:
+                return cupom, min(cupom.desconto, total)
+
+        raise ValueError("Cupom não encontrado ou indisponível.")
+
     # Vendas
 
-    def comprar_carrinho(self, cliente_id, carrinho):
+    def comprar_carrinho(self, cliente_id, carrinho, cupom_codigo=None):
         cliente = self.listar_id_cliente(cliente_id)
         if cliente is None:
             raise ValueError("Cliente não encontrado.")
@@ -398,8 +486,25 @@ class Servico:
             total += produto.preco * quantidade
         total = round(total, 2)
 
+        codigo_cupom = None
+        desconto = 0.0
+        if cupom_codigo is not None and not isinstance(cupom_codigo, str):
+            raise ValueError("O código do cupom deve ser um texto.")
+        if cupom_codigo is not None and cupom_codigo.strip():
+            cupom, desconto = self.validar_cupom(cupom_codigo, total)
+            codigo_cupom = cupom.codigo
+
+        total_final = round(max(0.0, total - desconto), 2)
         data_venda = datetime.now().strftime("%d/%m/%Y %H:%M")
-        venda = self.vendas.inserir(cliente_id, data_venda, total)
+        venda = self.vendas.inserir(
+            cliente_id,
+            data_venda,
+            total_final,
+            None,
+            Venda.PEDIDO_REALIZADO,
+            codigo_cupom,
+            desconto,
+        )
 
         for produto, quantidade in itens_para_venda:
             self.itens_venda.inserir(
@@ -413,6 +518,7 @@ class Servico:
                 novo_estoque,
                 produto.categoria_id,
                 produto.imagem,
+                produto.descricao,
             )
 
         return venda
@@ -442,7 +548,8 @@ class Servico:
             venda.total,
             entregador.id,
             Venda.PEDIDO_ENVIADO,
-            venda.nota_entregador,
+            venda.cupom_codigo,
+            venda.desconto,
         )
         return self.vendas.buscar(venda.id)
 
@@ -464,39 +571,10 @@ class Servico:
             venda.total,
             venda.entregador_id,
             Venda.PEDIDO_ENTREGUE,
-            venda.nota_entregador,
+            venda.cupom_codigo,
+            venda.desconto,
         )
         return self.vendas.buscar(venda.id)
-
-    def avaliar_entregador(self, venda_id, cliente_id, nota):
-        venda = self.listar_id_venda(venda_id)
-        if venda is None:
-            raise ValueError("Pedido não encontrado.")
-
-        if isinstance(nota, bool) or not isinstance(nota, int):
-            raise ValueError("A nota deve ser um número inteiro de 1 a 5.")
-        if nota < 1 or nota > 5:
-            raise ValueError("A nota deve estar entre 1 e 5 estrelas.")
-
-        if venda.cliente_id != cliente_id:
-            raise ValueError("Este pedido não pertence a este cliente.")
-
-        if venda.situacao_entrega != Venda.PEDIDO_ENTREGUE:
-            raise ValueError("Só é possível avaliar pedidos entregues.")
-
-        if venda.entregador_id is None:
-            raise ValueError("Este pedido não possui um entregador atribuído.")
-
-        self.vendas.atualizar(
-            venda.id,
-            venda.cliente_id,
-            venda.data,
-            venda.total,
-            venda.entregador_id,
-            venda.situacao_entrega,
-            nota,
-        )
-        return self.listar_id_venda(venda.id)
 
     def listar_entregas_entregador(self, entregador_id):
         entregas = []
@@ -504,20 +582,6 @@ class Servico:
             if venda.entregador_id == entregador_id:
                 entregas.append(venda)
         return entregas
-
-    def media_avaliacao_entregador(self, entregador_id):
-        soma_notas = 0
-        quantidade_notas = 0
-
-        for venda in self.listar_entregas_entregador(entregador_id):
-            if venda.nota_entregador is not None:
-                soma_notas += venda.nota_entregador
-                quantidade_notas += 1
-
-        if quantidade_notas == 0:
-            return None
-
-        return round(soma_notas / quantidade_notas, 1)
 
     # Relatórios
 

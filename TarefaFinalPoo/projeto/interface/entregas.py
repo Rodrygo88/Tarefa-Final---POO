@@ -11,12 +11,6 @@ class VisualizarEntregasUI:
         self.servico = servico or Servico()
 
     def exibir(self, entregador):
-        nota_media = self.servico.media_avaliacao_entregador(entregador.id)
-        if nota_media is None:
-            st.caption("Você ainda não recebeu avaliações.")
-        else:
-            st.caption(f"Sua nota média: {nota_media:.1f} / 5 estrelas.")
-
         entregas = self.servico.listar_entregas_entregador(entregador.id)
         venda_id = exibir_vendas(
             self.servico,
